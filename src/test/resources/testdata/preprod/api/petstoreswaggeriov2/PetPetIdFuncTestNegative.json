@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Invalid Pet ID - Non-existent",
+    "tag": "Priority-1",
+    "httpMethod": "GET",
+    "petId": "99999",
+    "statusCode": 404,
+    "expectedErrorResponse": {
+      "code": 1,
+      "type": "error",
+      "message": "Pet not found"
+    }
+  },
+  {
+    "name": "Invalid Pet ID - String",
+    "tag": "Priority-2",
+    "httpMethod": "GET",
+    "petId": "invalid",
+    "statusCode": 400,
+    "expectedErrorResponse": {
+      "code": 1,
+      "type": "error",
+      "message": "Invalid ID supplied"
+    }
+  }
+]
+

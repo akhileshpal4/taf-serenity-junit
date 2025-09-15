@@ -1,0 +1,10 @@
+[
+  {
+    "name": "Invalid http method POST",
+    "tag": "Priority-4",
+    "httpMethod": "POST",
+    "petId": "1345",
+    "statusCode": 415
+  }
+]
+

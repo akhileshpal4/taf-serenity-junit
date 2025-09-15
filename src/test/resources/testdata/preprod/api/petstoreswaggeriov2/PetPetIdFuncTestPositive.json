@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Valid Pet ID - Existing Pet",
+    "tag": "Priority-1",
+    "httpMethod": "GET",
+    "petId": "1",
+    "statusCode": 200,
+    "expectedPetPetIdResponse": {
+      "id": 1,
+      "name": "doggie",
+      "status": "available"
+    }
+  },
+  {
+    "name": "Valid Pet ID - Another Existing Pet",
+    "tag": "Priority-2",
+    "httpMethod": "GET",
+    "petId": "2",
+    "statusCode": 200,
+    "expectedPetPetIdResponse": {
+      "id": 2,
+      "name": "cat",
+      "status": "pending"
+    }
+  }
+]
+

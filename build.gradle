@@ -1,0 +1,109 @@
+plugins {
+    id 'java'
+//    id 'java-library'
+//    id 'maven-publish'
+    id 'net.serenity-bdd.serenity-gradle-plugin' version '4.2.34'
+}
+
+group = 'com.akhilesh.test'
+description='taf-serenity-junit'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    javaVersion='21'
+    serenityVersion = '4.2.0'
+    junitVersion = '5.13.4'
+    seleniumVersion = '4.15.0'
+    restAssuredVersion = '5.5.0'
+    jacksonVersion = '2.17.2'
+    lombokVersion = '1.18.38'
+}
+
+java {
+    toolchain {
+        languageVersion=JavaLanguageVersion.of(21)
+    }
+}
+
+dependencies {
+    // Serenity BDD dependencies
+    testImplementation "net.serenity-bdd:serenity-core:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-junit5:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-screenplay:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-screenplay-webdriver:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-rest-assured:${serenityVersion}"
+
+    // JUnit 5
+    testImplementation platform("org.junit:junit-bom:${junitVersion}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params'
+
+    // JUnit Platform Suite API - Added to fix TestSuites.java
+    testImplementation 'org.junit.platform:junit-platform-suite-api:1.10.0'
+    testImplementation 'org.junit.platform:junit-platform-suite-engine:1.10.0'
+
+    // Lombok for reducing boilerplate code
+    compileOnly "org.projectlombok:lombok:${lombokVersion}"
+    annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+    testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
+    testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+
+    // Selenium WebDriver
+    testImplementation "org.seleniumhq.selenium:selenium-java:${seleniumVersion}"
+    testImplementation "org.seleniumhq.selenium:selenium-support:${seleniumVersion}"
+
+    // REST Assured core (provides io.restassured.http.Method)
+    testImplementation "io.rest-assured:rest-assured:${restAssuredVersion}"
+    testImplementation "io.rest-assured:json-schema-validator:${restAssuredVersion}"
+    testImplementation "io.rest-assured:json-path:${restAssuredVersion}"
+
+    // JSON processing - Jackson BOM and explicit dependencies
+    testImplementation platform("com.fasterxml.jackson:jackson-bom:${jacksonVersion}")
+    testImplementation "com.fasterxml.jackson.core:jackson-core"
+    testImplementation "com.fasterxml.jackson.core:jackson-annotations"
+    testImplementation "com.fasterxml.jackson.core:jackson-databind"
+    testImplementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml'
+
+    // Make Jackson available for main source set as well
+    implementation "com.fasterxml.jackson.core:jackson-annotations"
+    implementation "com.fasterxml.jackson.core:jackson-databind"
+
+    // Logging
+    testImplementation 'org.slf4j:slf4j-simple:2.0.9'
+
+    // Utilities
+    testImplementation 'org.apache.commons:commons-lang3:3.18.0'
+    implementation 'org.assertj:assertj-core:3.27.3'
+    implementation 'org.apache.httpcomponents:httpclient:4.5.14'
+    implementation 'org.apache.commons:commons-collections4:4.5.0'
+}
+
+// Add duplicate strategy for processTestResources
+processTestResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+test {
+    useJUnitPlatform(){
+        include("**/testcases/**")
+    }
+    systemProperties System.getProperties()
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+    finalizedBy('aggregate')
+
+    systemProperty('environment',System.getProperty('environment'))
+    systemProperty('tags',System.getProperty('tags'))
+    systemProperty('dataTags',System.getProperty('dataTags'))
+}
+
+gradle.startParameter.continueOnFailure = true
+
+serenity {
+    reports = ["single-page-html"]
+}

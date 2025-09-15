@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Invalid Pet ID - Non-existent",
+    "tag": "Priority-2",
+    "httpMethod": "GET",
+    "petId": "9448945149894",
+    "statusCode": 404,
+    "expectedErrorResponse": {
+      "code": 1,
+      "type": "error",
+      "message": "Pet not found"
+    }
+  },
+  {
+    "name": "Invalid Pet ID - String",
+    "tag": "Priority-2",
+    "httpMethod": "GET",
+    "petId": "invalid",
+    "statusCode": 404,
+    "expectedErrorResponse": {
+      "code": 404,
+      "type": "unknown",
+      "message": "java.lang.NumberFormatException: For input string: \"invalid\""
+    }
+  }
+]
+

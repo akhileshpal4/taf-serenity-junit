@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Valid Pet ID - Existing Pet",
+    "tag": "Priority-1",
+    "httpMethod": "GET",
+    "petId": "8000",
+    "statusCode": 200,
+    "expectedPetPetIdResponse": {
+      "id": 8000,
+      "name": "doggie",
+      "status": "available"
+    }
+  }
+]
