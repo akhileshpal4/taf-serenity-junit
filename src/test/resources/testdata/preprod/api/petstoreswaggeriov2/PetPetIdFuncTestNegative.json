@@ -15,7 +15,7 @@
     "name": "Invalid Pet ID - String",
     "tag": "Priority-2",
     "httpMethod": "GET",
-    "petId": "invalid",
+    "petId": "invalidPreprod",
     "statusCode": 400,
     "expectedErrorResponse": {
       "code": 1,

@@ -1,4 +1,4 @@
-package com.akhilesh.test.endpoints;
+package com.akhilesh.test.endpoints.common;
 
 import com.akhilesh.test.dataobjects.api.ApiTestContext;
 import com.akhilesh.test.utils.AppEnvironmentUtils;
@@ -58,6 +58,6 @@ public abstract class AbstractEndpoint {
     public String toString() {
         final String operation = (data != null && data.getHttpMethod() != null)
                 ? data.getHttpMethod().name() : "UNDEF";
-        return "%s | %s %s".formatted(this.getServiceName(),operation,this.getBasePath());
+        return "%s | %s %s".formatted(this.getServiceName(), operation, this.getBasePath());
     }
 }
