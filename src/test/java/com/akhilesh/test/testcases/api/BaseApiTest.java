@@ -1,7 +1,7 @@
 package com.akhilesh.test.testcases.api;
 
 import com.akhilesh.test.dataobjects.api.ApiTestContext;
-import com.akhilesh.test.endpoints.AbstractEndpoint;
+import com.akhilesh.test.endpoints.common.AbstractEndpoint;
 import com.akhilesh.test.extensions.TagProcessingExtension;
 import com.akhilesh.test.extensions.TaggedTestExecutionHandler;
 import com.akhilesh.test.testcases.common.TestDataAcceptor;
@@ -39,21 +39,21 @@ public abstract class BaseApiTest implements TestDataAcceptor {
         return DataProvider.resolveTestDataFilePath(this.getClass(), fileSuffix);
     }
 
-    protected Stream<Arguments> loadTestData(){
-        AbstractEndpoint endpoint=this.getEndpointUnderTest();
-        return loadTestData(ApiTestContext.class,this.resolveTestDataFileName());
+    protected Stream<Arguments> loadTestData() {
+        AbstractEndpoint endpoint = this.getEndpointUnderTest();
+        return loadTestData(ApiTestContext.class, this.resolveTestDataFileName());
     }
 
-    protected Stream<Arguments> loadTestData(String fileSuffix){
-        AbstractEndpoint endpoint=this.getEndpointUnderTest();
-        return loadTestData(ApiTestContext.class,resolveTestDataFileName(fileSuffix));
+    protected Stream<Arguments> loadTestData(String fileSuffix) {
+        AbstractEndpoint endpoint = this.getEndpointUnderTest();
+        return loadTestData(ApiTestContext.class, resolveTestDataFileName(fileSuffix));
     }
 
-    protected Stream<Arguments> loadTestDataPositive(){
+    protected Stream<Arguments> loadTestDataPositive() {
         return this.loadTestData(POSITIVE);
     }
 
-    protected Stream<Arguments> loadTestDataNegative(){
+    protected Stream<Arguments> loadTestDataNegative() {
         return this.loadTestData(NEGATIVE);
     }
 
@@ -66,12 +66,12 @@ public abstract class BaseApiTest implements TestDataAcceptor {
 
         return result
                 .peek(tuple -> tuple.setName("%s %s%s".formatted(tuple.getHttpMethod() != null
-                                    ? endpoint.toString().replace("UNDEF", tuple.getHttpMethod().name())
-                                    : endpoint.toString(),
-                            tuple.getName(),
-                            (StringUtils.isNotBlank(tuple.getTag()))
-                                    ? "[%s]".formatted(tuple.getTag())
-                                    : StringUtils.EMPTY)))
+                                ? endpoint.toString().replace("UNDEF", tuple.getHttpMethod().name())
+                                : endpoint.toString(),
+                        tuple.getName(),
+                        (StringUtils.isNotBlank(tuple.getTag()))
+                                ? "[%s]".formatted(tuple.getTag())
+                                : StringUtils.EMPTY)))
                 .map(ctx -> Arguments.arguments(Named.named(ctx.getName(), ctx)));
 
 

@@ -1,9 +1,9 @@
 package com.akhilesh.test.endpoints.petstoreswaggeriov2;
 
 import com.akhilesh.test.dataobjects.api.ApiTestContext;
-import com.akhilesh.test.endpoints.AbstractEndpoint;
-import com.akhilesh.test.endpoints.common.KnownServices;
-import com.akhilesh.test.endpoints.common.RequestParameters;
+import com.akhilesh.test.endpoints.common.AbstractEndpoint;
+import com.akhilesh.test.endpoints.common.constants.KnownServices;
+import com.akhilesh.test.endpoints.common.constants.RequestParameters;
 
 import java.util.Map;
 
@@ -33,7 +33,7 @@ public class GetPetPetIdEndpoint extends AbstractEndpoint {
     @Override
     public Map<String, String> getHeaders() {
         return Map.of(
-                RequestParameters.ACCEPT.getName(),"application/json"
+                RequestParameters.ACCEPT.getName(), "application/json"
         );
     }
 }

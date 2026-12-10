@@ -1,4 +1,4 @@
-package com.akhilesh.test.endpoints.common;
+package com.akhilesh.test.endpoints.common.constants;
 
 import lombok.Getter;
 
@@ -10,7 +10,7 @@ public enum RequestParameters {
 
     private final String name;
 
-    RequestParameters(String name){
-        this.name=name;
+    RequestParameters(String name) {
+        this.name = name;
     }
 }

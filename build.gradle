@@ -1,44 +1,62 @@
-plugins {
-    id 'java'
-//    id 'java-library'
-//    id 'maven-publish'
-    id 'net.serenity-bdd.serenity-gradle-plugin' version '4.2.34'
+import org.apache.commons.lang3.StringUtils;
+
+buildscript {
+    dependencies {
+        classpath "net.serenity-bdd:serenity-single-page-report:${project.serenityVersion}"
+    }
+
 }
 
-group = 'com.akhilesh.test'
-description='taf-serenity-junit'
-version = '1.0-SNAPSHOT'
+plugins {
+    //  id 'java'
+    id "java-library"
+    id "maven-publish"
+    id "net.serenity-bdd.serenity-gradle-plugin" version "${serenityGradleVersion}"
+    id "net.saliman.properties" version "${salimanVersion}" apply false
+    id "com.gorylenko.gradle-git-properties" version "${gitPropertiesVersion}"
+    id "com.github.johnrengelman.shadow" version "${shadowVersion}"
+}
+
+group = project.group
+description = project.description
+version = project.version
 
 repositories {
     mavenCentral()
 }
 
-ext {
-    javaVersion='21'
-    serenityVersion = '4.2.0'
-    junitVersion = '5.13.4'
-    seleniumVersion = '4.15.0'
-    restAssuredVersion = '5.5.0'
-    jacksonVersion = '2.17.2'
-    lombokVersion = '1.18.38'
-}
 
 java {
-    toolchain {
-        languageVersion=JavaLanguageVersion.of(21)
-    }
+    toolchain.languageVersion.set(JavaLanguageVersion.of(project.javaVersion))
+
 }
+
+File generatedResourceDir = file(rootProject.layout.projectDirectory.dir("src/gen/resource"))
+
+ext.gridEnv = System.getProperty("localExecution") ? System.getProperty("localExecution") : System.getProperty("environment")
+ext.environmentName = gridEnv
+ext.propertiesPluginIgnoreMissingEnvFile = 'true'
+ext.environmentFileDir = "./src/gen/resources/properties"
+project.mkdir(environmentFileDir)
+
+apply plugin: 'net.saliman.properties'
+
+gitProperties {
+    gitPropertiesResourceDir = generatedResourceDir
+    failOnNoGitDirectory = false
+}
+generateGitProperties.outputs.upToDateWhen { false }
 
 dependencies {
     // Serenity BDD dependencies
-    testImplementation "net.serenity-bdd:serenity-core:${serenityVersion}"
-    testImplementation "net.serenity-bdd:serenity-junit5:${serenityVersion}"
-    testImplementation "net.serenity-bdd:serenity-screenplay:${serenityVersion}"
-    testImplementation "net.serenity-bdd:serenity-screenplay-webdriver:${serenityVersion}"
-    testImplementation "net.serenity-bdd:serenity-rest-assured:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-core:${project.serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-junit5:${project.serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-screenplay:${project.serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-screenplay-webdriver:${project.serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-rest-assured:${project.serenityVersion}"
 
     // JUnit 5
-    testImplementation platform("org.junit:junit-bom:${junitVersion}")
+    testImplementation platform("org.junit:junit-bom:${project.junitVersion}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'org.junit.jupiter:junit-jupiter-params'
 
@@ -47,22 +65,22 @@ dependencies {
     testImplementation 'org.junit.platform:junit-platform-suite-engine:1.10.0'
 
     // Lombok for reducing boilerplate code
-    compileOnly "org.projectlombok:lombok:${lombokVersion}"
-    annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
-    testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
-    testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+    compileOnly "org.projectlombok:lombok:${project.lombokVersion}"
+    annotationProcessor "org.projectlombok:lombok:${project.lombokVersion}"
+    testCompileOnly "org.projectlombok:lombok:${project.lombokVersion}"
+    testAnnotationProcessor "org.projectlombok:lombok:${project.lombokVersion}"
 
     // Selenium WebDriver
-    testImplementation "org.seleniumhq.selenium:selenium-java:${seleniumVersion}"
-    testImplementation "org.seleniumhq.selenium:selenium-support:${seleniumVersion}"
+    testImplementation "org.seleniumhq.selenium:selenium-java:${project.seleniumVersion}"
+    testImplementation "org.seleniumhq.selenium:selenium-support:${project.seleniumVersion}"
 
     // REST Assured core (provides io.restassured.http.Method)
-    testImplementation "io.rest-assured:rest-assured:${restAssuredVersion}"
-    testImplementation "io.rest-assured:json-schema-validator:${restAssuredVersion}"
-    testImplementation "io.rest-assured:json-path:${restAssuredVersion}"
+    testImplementation "io.rest-assured:rest-assured:${project.restAssuredVersion}"
+    testImplementation "io.rest-assured:json-schema-validator:${project.restAssuredVersion}"
+    testImplementation "io.rest-assured:json-path:${project.restAssuredVersion}"
 
     // JSON processing - Jackson BOM and explicit dependencies
-    testImplementation platform("com.fasterxml.jackson:jackson-bom:${jacksonVersion}")
+    implementation platform("com.fasterxml.jackson:jackson-bom:${project.jacksonVersion}")
     testImplementation "com.fasterxml.jackson.core:jackson-core"
     testImplementation "com.fasterxml.jackson.core:jackson-annotations"
     testImplementation "com.fasterxml.jackson.core:jackson-databind"
@@ -73,37 +91,297 @@ dependencies {
     implementation "com.fasterxml.jackson.core:jackson-databind"
 
     // Logging
-    testImplementation 'org.slf4j:slf4j-simple:2.0.9'
+    testImplementation "org.slf4j:slf4j-simple:${project.slf4jVersion}"
 
     // Utilities
-    testImplementation 'org.apache.commons:commons-lang3:3.18.0'
-    implementation 'org.assertj:assertj-core:3.27.3'
-    implementation 'org.apache.httpcomponents:httpclient:4.5.14'
-    implementation 'org.apache.commons:commons-collections4:4.5.0'
+    testImplementation "org.apache.commons:commons-lang3:${project.commonslang3Versioin}"
+    implementation "org.assertj:assertj-core:${project.assertjcoreVersion}"
+    implementation "org.apache.httpcomponents:httpclient:${project.httpclientVersion}"
+    implementation "org.apache.commons:commons-collections4:${project.commonscollections4Version}"
 }
-
-// Add duplicate strategy for processTestResources
-processTestResources {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-}
-
-test {
-    useJUnitPlatform(){
-        include("**/testcases/**")
-    }
-    systemProperties System.getProperties()
-    testLogging {
-        events "passed", "skipped", "failed"
-    }
-    finalizedBy('aggregate')
-
-    systemProperty('environment',System.getProperty('environment'))
-    systemProperty('tags',System.getProperty('tags'))
-    systemProperty('dataTags',System.getProperty('dataTags'))
-}
-
-gradle.startParameter.continueOnFailure = true
 
 serenity {
     reports = ["single-page-html"]
+    testRoot = "java"
+    requirementsBaseDir = "src/test/resources/features"
 }
+
+final LinkedHashMap<String, String> ENFORCED_VERSIONS = ["org.junit.jupiter": project.junitVersion] as LinkedHashMap<String, String>
+
+configurations.configureEach {
+    resolutionStrategy {
+        eachDependency {
+            ENFORCED_VERSIONS.forEach { k, v ->
+                if (requested.group == k) {
+                    useVersion(v)
+                }
+            }
+        }
+        cacheChangingModulesFor 20, 'minutes'
+        cacheDynamicVersionsFor 2, 'hours'
+    }
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src/test/java']
+    }
+    test {
+        resources.srcDirs = ['src/test/resources']
+        resources.exclude '**/*.exe'
+        resources.exclude '**/features/'
+    }
+}
+
+tasks.named("test") {
+    final String TAGS_KEY = 'tags', DATA_KEY = 'dataTags', ENV_KEY = 'environment', LOCAL_EXEC_KEY = 'localExecution',
+                 J_TRIG_BY = 'jenkins.triggered.by', VALUE_DELIMITER = ','
+
+    group 'QE Tasks'
+    include '**/testcases/**'
+    maxParallelForks = project.parallelThreads
+    jvmArgs '-Xmx1024m'
+    useJUnitPlatform() {
+        String tags = System.getProperty(TAGS_KEY)
+        tags = StringUtils.isBlank(tags) ? '' : tags.trim()
+        if (tags) {
+            println "Launching test with tags: ${tags}"
+            includeTags tags
+        } else {
+            println "No tags were provided. Launching all application test"
+        }
+    }
+    finalizedBy 'aggregate'
+    outputs.cacheIf { true }
+    outputs.upToDateWhen { false }
+
+    ext.setSystemProperty = { String rawKey, String valueIfNull ->
+        String key = StringUtils.isBlank(rawKey) ? '' : rawKey.trim()
+        if (key) {
+            if (System.getProperty(key) != null) {
+                systemProperty key, System.getProperty(key)
+            } else if (valueIfNull != null) {
+                systemProperty key, valueIfNull
+            } else {
+                String projectValue = project.findProperty(key)?.toString()
+                if (StringUtils.isNotBlank(projectValue)) {
+                    systemProperty key, projectValue
+                }
+            }
+        }
+    }
+    setSystemProperty(ENV_KEY, 'local')
+    setSystemProperty(LOCAL_EXEC_KEY, 'false')
+    setSystemProperty(J_TRIG_BY, null)
+    setSystemProperty(TAGS_KEY, '')
+    setSystemProperty(DATA_KEY, '')
+
+    String[] serenityPropertyArray = (project.serenityPropertiesInputList as String).split(VALUE_DELIMITER)
+    for (int i = 0; i < serenityPropertyArray.length; i++) {
+        setSystemProperty(serenityPropertyArray[i]?.trim(), null)
+    }
+
+}
+
+tasks.register("unitTest", Test) {
+    group 'QE Tasks'
+    description 'run browser free unit test'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    include '**/unittest/**'
+    useJUnitPlatform()
+
+    systemProperty 'junit.platform.execution.listeners.deactivate',
+            'net.serenitybdd.junit5.SerenityTestExecutionListeners'
+    jvmArgs '-Xmx1024m'
+    outputs.upToDateWhen { false }
+}
+
+tasks.named("aggregate") {
+    mustRunAfter 'test'
+
+    onlyIf {
+        def testTask = project.tasks.findByName("test")
+        if (testTask == null || testTask.state.executed) {
+            println "Skipping aggregate - test task did not execute in this build"
+            return false
+        }
+        return true
+    }
+
+    outputs.cacheIf { false }
+    outputs.upToDateWhen { false }
+}
+
+
+tasks.named("reports") { task ->
+    task.dependsOn 'aggregate'
+    task.mustRunAfter 'test'
+    task.mustRunAfter 'aggregate'
+
+    task.onlyIf {
+        def testTask = project.tasks.findByName("test")
+        if (testTask == null || testTask.state.executed) {
+            println "Skipping aggregate - test task did not execute in this build"
+            return false
+        }
+        return true
+    }
+
+    outputs.cacheIf { false }
+    outputs.upToDateWhen { false }
+    task.getReports().set(["single-page-html"])
+}
+
+tasks.register("cleanTestResults", Delete) {
+    group 'My tasks'
+    delete "${rootDir}/target"
+    delete "${rootDir}/results"
+    delete "${layout.buildDirectory}/test-results"
+
+}
+
+// load git.properties file to Properties()
+// read gitProperties and assign gitHash and gitBranch to project properties
+tasks.named('generateGitProperties') {
+    group 'QE tasks'
+    doLast {
+        Properties gitProperties = new Properties()
+        File gitPropertiesFile = file('src/gen/resources/git.properties')
+        if (gitPropertiesFile.exists()) {
+            gitPropertiesFile.withInputStream { inputStream ->
+                gitProperties.load(inputStream)
+            }
+        }
+        // set val of gitBranch and gitHash as project property, so it can be accessed later
+        project.ext.gitHash = gitProperties.getProperty('git.commit.id')
+        project.ext.gitBranch = gitProperties.getProperty('git.branch')
+        // extra properties not supported
+        project.ext.gitCommitIdAbbrev = gitProperties.getProperty('git.commit.id.abbrev')
+        project.ext.gitCommitMsgFull = gitProperties.getProperty('git.commit.message.full')
+        project.ext.gitCommitMsgShort = gitProperties.getProperty('git.commit.message.short')
+        println "gitHash: ${project.ext.gitHash}"
+        println "gitBranch: ${project.ext.gitBranch}"
+    }
+}
+
+// task required when using gitProperties plugin
+tasks.named("processResources") {
+    // builtIn task is responsible for copying and processing resources
+    // from project source directories 'src/main/resources' (by default) to
+    // the output directory to be included in final build or jar file
+    // to ensure non-Java files - properties, XML etc are included in application distribution
+    dependsOn 'generateGitProperties'
+}
+
+// configure all tasks of type "Copy" to exclude duplicates
+tasks.withType(Copy).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+
+// by default, task 'assemble' for creating and publishing a jar - will compile classes using this task;
+// since test project dependencies are testImplementation level - task compileJava fails
+// disable teh task as test code is compiled using compileTestJava
+compileJava {
+    enabled = false
+}
+
+compileTestJava {
+    enabled = true
+}
+
+tasks.withType(JavaCompile).configureEach {
+    // to enable deprecation warnings for all task of type "JavaCompile"
+    options.deprecation = true
+    // Disable incremental compilation for task :compileTestJava
+    // The clean checkout blows away the .gradle directory inside the checkout, which seems to trigger some very expensive re-analysis of compile
+    // https://discuss.gradle.org/t/every-slow-incremental-compiles-with-empty-project-cache-dir-on-build-server/25903
+    // in the Jenkins, it takes several minutes for "Created Compilation snapshot for incremental compilation in 6 mins 44.8 secs.[ESC[0m"
+    options.incremental = false
+    // Store formal parameter names of constructors and methods in the generated bytecode for test classes
+    options.compilerArgs << "-parameters"
+}
+
+// create a jar that includes compiled output from Main and test sourcesets - classes and resource files
+tasks.named('jar') {
+    enabled = false
+    manifest {
+        attributes 'Main-Class': project.group
+    }
+    from sourceSets.main.output
+    from sourceSets.test.output
+}
+
+// task is optional. creates a jar containing source java files and resources
+// this jar is usually used in Gradle task in Gradle and is not automatically included in the assemble task
+tasks.register('sourceJar', Jar) {
+    enabled = false
+    from sourceSets.main.allJava // all java
+    from sourceSets.test.resources // all resources
+    archiveClassifier.set('sources')
+    // sets the classifier of the JAR to 'sources', indicating that this JAR contains source code
+}
+
+assemble.dependsOn(sourceJar)
+
+tasks.register('javaExec', JavaExec) {
+    group = 'Execution'
+    description = 'Runs a test main class from the test source set. Auto-compiles if classes are missing or outdated.'
+
+    // Use a provider to delay evaluation
+    mainClass.set(provider {
+        def mainClassName = project.findProperty('mainClass') ?: System.getProperty('mainclass')
+        println "[DEBUG] mainClassName property value: ${mainClassName}"
+        if (!mainClassName) {
+            throw new GradleException("You must provide -PmainClass or -DmainClass=...")
+        }
+        return mainClassName
+    })
+
+    // Build classpath without triggering automatic compilation
+    // Use the compiled .class directories and runtime dependencies separately
+    def testClassesDir = file("${layout.buildDirectory.get()}/classes/java/test")
+
+    classpath = files(testClassesDir) +
+            configurations.testRuntimeClasspath +
+            configurations.runtimeClasspath
+
+    if (project.hasProperty('args') && project.getProperty('args')) {
+        List<String> arguments = (project.getProperty('args') as String).split(' ').toList()
+        setArgs(arguments)
+    } else {
+        args = []
+    }
+
+    // conditionally compile only when classes are missing
+    // this check runs during task configuration phase
+    if (!testClassesDir.exists() || !testClassesDir.isDirectory() || (testClassesDir.listFiles() != null && testClassesDir.listFiles().length == 0)) {
+        println "[INFO] Compiled test classes not found - will trigger compilation"
+        dependsOn compileTestJava
+    } else {
+        println "[INFO] Using existing compiled test classes - skipping compilation (fast execution)"
+    }
+
+    outputs.upToDateWhen { false }
+}
+
+
+////// Add duplicate strategy for processTestResources
+////processTestResources {
+////    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+////}
+////
+////test {
+////    useJUnitPlatform(){
+////        include("**/testcases/**", "**/unittest/**")
+////    }
+////    systemProperties System.getProperties()
+////    testLogging {
+////        events "passed", "skipped", "failed"
+////    }
+////    finalizedBy('aggregate')
+////
+////    systemProperty('environment',System.getProperty('environment'))
+////    systemProperty('tags',System.getProperty('tags'))
+////    systemProperty('dataTags',System.getProperty('dataTags'))
+////}
+//
+//gradle.startParameter.continueOnFailure = true

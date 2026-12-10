@@ -15,12 +15,12 @@
     "name": "Invalid Pet ID - String",
     "tag": "Priority-2",
     "httpMethod": "GET",
-    "petId": "invalid",
+    "petId": "invalidUat",
     "statusCode": 404,
     "expectedErrorResponse": {
       "code": 404,
       "type": "unknown",
-      "message": "java.lang.NumberFormatException: For input string: \"invalid\""
+      "message": "java.lang.NumberFormatException: For input string: \"invalidUat\""
     }
   }
 ]

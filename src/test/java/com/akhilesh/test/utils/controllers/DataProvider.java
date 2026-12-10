@@ -1,9 +1,7 @@
 package com.akhilesh.test.utils.controllers;
 
-import com.akhilesh.test.dataobjects.api.ApiTestContext;
 import com.akhilesh.test.dataobjects.common.BaseTestContext;
 import com.akhilesh.test.dataobjects.common.ReplaceableContext;
-import com.akhilesh.test.dataobjects.ui.UiTestContext;
 import com.akhilesh.test.testcases.common.TestDataAcceptor;
 import com.akhilesh.test.utils.AppEnvironmentUtils;
 import com.akhilesh.test.utils.SerializationUtils;
@@ -43,8 +41,8 @@ public class DataProvider {
                 ? testClassType.getName()
                 : testClassType.getPackageName() + File.separator + testDataFileName)
                 .replaceAll(REGEX_SEARCH, REPLACEMENT)
-                .replace(".",File.separator)+
-                (StringUtils.isBlank(testDataNameSuffix)?StringUtils.EMPTY:testDataNameSuffix);
+                .replace(".", File.separator) +
+                (StringUtils.isBlank(testDataNameSuffix) ? StringUtils.EMPTY : testDataNameSuffix);
 
         return DataFilePathBuilder.builder().root(TEST_DATA_ROOT)
                 .environment(CURR_ENV).fileName(relativeFilePath)
@@ -52,7 +50,7 @@ public class DataProvider {
     }
 
     public static <T extends TestDataAcceptor> String resolveTestDataFilePath(Class<T> testClassType, String testDataNameSuffix) {
-        return DataProvider.resolveTestDataFilePath(testClassType,null,testDataNameSuffix);
+        return DataProvider.resolveTestDataFilePath(testClassType, null, testDataNameSuffix);
     }
 
     public static <T> List<T> readListFromFile(String filePath, Class<T> object) {
@@ -103,23 +101,5 @@ public class DataProvider {
         });
 
         return rawList.stream().map(e -> SerializationUtils.deserializeToType(e, contextType)).filter(Objects::nonNull);
-    }
-
-    public static void main(String[] args) {
-        // var s=DataProvider.readListFromFile("testdata/uat/validUser.json", Map.class);
-        //var s=DataProvider.readListFromFile("testdata/dev/newUser.json", Map.class);
-        //System.out.println("akhilesh:"+s);
-
-        var v = readContextData(ApiTestContext.class, Map.of("JOB", "Software"), "testdata/dev/newUser.json", "testdata/dev/newUser1.json");
-        //System.out.println(v.toList());
-
-
-        System.out.println(ApiTestContext.class.getName());
-        System.out.println(UiTestContext.class.getName());
-        String REGEX_SEARCH = ".*\\.(api|ui)(\\..*\\w+)";
-        String REPLACEMENT = "$1$2";
-        System.out.println(ApiTestContext.class.getName().replaceAll(REGEX_SEARCH, REPLACEMENT));
-        System.out.println(UiTestContext.class.getName().replaceAll(REGEX_SEARCH, REPLACEMENT));
-
     }
 }

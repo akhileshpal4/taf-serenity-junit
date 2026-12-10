@@ -1,7 +1,7 @@
 package com.akhilesh.test.testcases.api.petstoreswaggeriov2;
 
 import com.akhilesh.test.dataobjects.api.ApiTestContext;
-import com.akhilesh.test.endpoints.AbstractEndpoint;
+import com.akhilesh.test.endpoints.common.AbstractEndpoint;
 import com.akhilesh.test.endpoints.petstoreswaggeriov2.GetPetPetIdEndpoint;
 import com.akhilesh.test.steps.api.petstoreswaggeriov2.PetPetIdSteps;
 import com.akhilesh.test.testcases.api.BaseApiTest;
@@ -27,13 +27,13 @@ public class PetPetIdSecurityTest extends BaseApiTest {
     @ParameterizedTest
     @MethodSource(TEST_DATA_SOURCE)
     @DisplayName("Verify non functional and security scenario of get Pet by petId API")
-    public void verifyPetPetIdSecurityScenario(ApiTestContext testContext){
-        Response response=petPetIdSteps.sendRequest(testContext,new GetPetPetIdEndpoint(testContext), StringUtils.EMPTY);
-        petPetIdSteps.verifyResponseCode(response,testContext.getStatusCode());
+    public void verifyPetPetIdSecurityScenario(ApiTestContext testContext) {
+        Response response = petPetIdSteps.sendRequest(testContext, new GetPetPetIdEndpoint(testContext), StringUtils.EMPTY);
+        petPetIdSteps.verifyResponseCode(response, testContext.getStatusCode());
     }
 
     @Override
-    protected Stream<Arguments> loadTestData(){
+    protected Stream<Arguments> loadTestData() {
         return super.loadTestData();
     }
 }
