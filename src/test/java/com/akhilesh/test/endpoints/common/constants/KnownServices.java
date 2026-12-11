@@ -9,4 +9,10 @@ public class KnownServices {
      * <a href="https://petstore.swagger.io/">
      */
     public final String PETSTORE_SWAGGER_IO_V2 = "petstore.swagger.io.v2";
+
+    /**
+     * Swagger Url:
+     * <a href="https://httpbin.org/">
+     */
+    public final String HTTP_BIN_ORG = "http.bin.org";
 }

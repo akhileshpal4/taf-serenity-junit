@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Valid show_env",
+    "tag": "Priority-1",
+    "httpMethod": "GET",
+    "showEnv": "test",
+    "statusCode": 200,
+    "expectedHttpMethodsResponse": {
+      "args": {
+        "show_env": "test"
+      },
+      "method": "GET",
+      "url": "https://httpbin.org/get?show_env=test"
+    }
+  }
+]

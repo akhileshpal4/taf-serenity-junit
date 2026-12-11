@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Valid request",
+    "tag": "Priority-1",
+    "httpMethod": "PUT",
+    "statusCode": 200,
+    "expectedHttpMethodsResponse": {
+      "args": {},
+      "method": "PUT",
+      "url": "https://httpbin.org/put"
+    }
+  }
+]

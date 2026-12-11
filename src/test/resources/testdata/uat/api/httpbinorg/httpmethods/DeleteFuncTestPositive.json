@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Valid request",
+    "tag": "Priority-1",
+    "httpMethod": "DELETE",
+    "statusCode": 200,
+    "expectedHttpMethodsResponse": {
+      "args": {},
+      "method": "DELETE",
+      "url": "https://httpbin.org/delete"
+    }
+  }
+]

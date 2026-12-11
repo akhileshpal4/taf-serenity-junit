@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Valid request",
+    "tag": "Priority-1",
+    "httpMethod": "POST",
+    "statusCode": 200,
+    "expectedHttpMethodsResponse": {
+      "args": {},
+      "method": "POST",
+      "url": "https://httpbin.org/post"
+    }
+  }
+]
