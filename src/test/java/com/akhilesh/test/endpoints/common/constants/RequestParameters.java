@@ -6,7 +6,8 @@ import lombok.Getter;
 public enum RequestParameters {
 
     ACCEPT("accept"),
-    PET_ID("petId");
+    PET_ID("petId"),
+    SHOW_ENV("show_env");
 
     private final String name;
 

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import static com.akhilesh.test.common.constants.TestDataReservedWords.NULL;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Slf4j
@@ -109,21 +110,15 @@ public class BaseApiSteps {
      */
     @Step("Checking if the response contains expected content")
     public Boolean doesResponseContainExpectedParts(Object actualResponse, Object expectedResponsePart) {
-        if (expectedResponsePart == null) {
-            return actualResponse == null;
-        }
-        if (actualResponse == null) {
-            return false;
-        }
-
         Class<?> clazz = expectedResponsePart.getClass();
 
         if (List.class.isAssignableFrom(clazz)) {
-            assertThat(actualResponse).as("The response is not as expected!").isInstanceOf(List.class);
+            assertThat(List.class.isAssignableFrom(actualResponse.getClass())).as("The response is not as expected!").isTrue();
             return doesListContainExpectedParts((List<?>) actualResponse, (List<?>) expectedResponsePart);
         }
 
         if (Map.class.isAssignableFrom(clazz)) {
+            assertThat(Map.class.isAssignableFrom(actualResponse.getClass())).as("The response is not as expected!").isTrue();
             assertThat(actualResponse).as("The response is not as expected!").isInstanceOf(Map.class);
             return doesMapContainExpectedParts((Map<?, ?>) actualResponse, (Map<?, ?>) expectedResponsePart);
         }
@@ -143,7 +138,11 @@ public class BaseApiSteps {
                     try {
                         Object expectedValue = field.get(expectedResponsePart);
                         Object actualValue = field.get(actualResponse);
-                        return doesResponseContainExpectedParts(actualValue, expectedValue);
+                        return expectedValue == null ||
+                                NULL.getReservedWord().equals(expectedValue) && actualResponse == null || (
+                                isPrimitiveOrWrapper(field.getType())
+                                        ? Objects.equals(expectedValue, actualValue)
+                                        : doesResponseContainExpectedParts(actualValue, expectedValue));
                     } catch (IllegalAccessException e) {
                         throw new RuntimeException(e);
                     }
@@ -186,9 +185,16 @@ public class BaseApiSteps {
     }
 
     private boolean doesMapContainExpectedParts(Map<?, ?> actualMap, Map<?, ?> expectedMap) {
-        return expectedMap.entrySet().stream().allMatch(entry ->
-                actualMap.containsKey(entry.getKey())
-                        && doesResponseContainExpectedParts(actualMap.get(entry.getKey()), entry.getValue()));
+        return expectedMap.entrySet().stream().allMatch(entry -> {
+            Object expectedKey = entry.getKey();
+            Object expectedValue = entry.getValue();
+            Object actualValue = actualMap.get(expectedKey);
+            Object actualKey = expectedMap.keySet().stream().filter(key -> Objects.equals(key, expectedKey)).findFirst()
+                    .orElse(null);
+
+            return (expectedKey == null || Objects.equals(actualKey, expectedKey)) &&
+                    doesResponseContainExpectedParts(actualValue, expectedValue);
+        });
     }
 
     private boolean isPrimitiveOrWrapper(Class<?> type) {

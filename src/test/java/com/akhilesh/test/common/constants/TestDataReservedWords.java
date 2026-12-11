@@ -1,5 +1,8 @@
 package com.akhilesh.test.common.constants;
 
+import lombok.Getter;
+
+@Getter
 public enum TestDataReservedWords {
     NULL("<null>");
 
