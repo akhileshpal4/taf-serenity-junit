@@ -96,7 +96,7 @@ dependencies {
     // Utilities
     testImplementation "org.apache.commons:commons-lang3:${project.commonslang3Versioin}"
     implementation "org.assertj:assertj-core:${project.assertjcoreVersion}"
-    implementation "org.apache.httpcomponents:httpclient:${project.httpclientVersion}"
+    implementation "org.apache.httpcomponents.client5:httpclient5:${project.httpclientVersion}"
     implementation "org.apache.commons:commons-collections4:${project.commonscollections4Version}"
 }
 
