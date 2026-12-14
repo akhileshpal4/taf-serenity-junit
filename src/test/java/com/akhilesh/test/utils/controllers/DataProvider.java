@@ -33,24 +33,28 @@ public class DataProvider {
                 .flatMap(fileName -> readContextDataFromFile(contextType, replacementToken, fileName));
     }
 
-    public static <T extends TestDataAcceptor> String resolveTestDataFilePath(Class<T> testClassType, String testDataFileName, String testDataNameSuffix) {
+    public static <T extends TestDataAcceptor> String resolveTestDataFilePath(Class<T> testClassType) {
         final String REGEX_SEARCH = ".*\\.(api|ui)(\\..*\\w+)", REPLACEMENT = "$1$2";
         final AppEnvironment CURR_ENV = AppEnvironmentUtils.getEnvironment().orElse(AppEnvironment.UNDEFINED);
 
-        String relativeFilePath = (StringUtils.isBlank(testDataFileName)
-                ? testClassType.getName()
-                : testClassType.getPackageName() + File.separator + testDataFileName)
-                .replaceAll(REGEX_SEARCH, REPLACEMENT)
-                .replace(".", File.separator) +
-                (StringUtils.isBlank(testDataNameSuffix) ? StringUtils.EMPTY : testDataNameSuffix);
+        final String relativeFilePath =
+                testClassType.getPackageName().replaceAll(REGEX_SEARCH, REPLACEMENT).replace(".", File.separator);
 
         return DataFilePathBuilder.builder().root(TEST_DATA_ROOT)
-                .environment(CURR_ENV).fileName(relativeFilePath)
-                .fileExtension("json").build().toString();
+                .environment(CURR_ENV).fileName(relativeFilePath).build().toString();
     }
 
-    public static <T extends TestDataAcceptor> String resolveTestDataFilePath(Class<T> testClassType, String testDataNameSuffix) {
-        return DataProvider.resolveTestDataFilePath(testClassType, null, testDataNameSuffix);
+
+    public static <T extends TestDataAcceptor> String resolveTestDataFileName(Class<T> testClassType, String testDataFileName, String testDataNameSuffix) {
+        final String filePath = resolveTestDataFilePath(testClassType);
+
+        final String fileName = StringUtils.isBlank(testDataFileName) ? testClassType.getSimpleName() : testDataFileName;
+
+        return Path.of(filePath, "%s.json".formatted(StringUtils.isBlank(testDataNameSuffix) ? fileName : fileName + testDataNameSuffix)).toString();
+    }
+
+    public static <T extends TestDataAcceptor> String resolveTestDataFileName(Class<T> testClassType, String testDataNameSuffix) {
+        return resolveTestDataFileName(testClassType, null, testDataNameSuffix);
     }
 
     public static <T> List<T> readListFromFile(String filePath, Class<T> object) {

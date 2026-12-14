@@ -7,9 +7,10 @@ import com.akhilesh.test.extensions.TaggedTestExecutionHandler;
 import com.akhilesh.test.testcases.common.TestDataAcceptor;
 import com.akhilesh.test.utils.controllers.DataProvider;
 import lombok.extern.slf4j.Slf4j;
+import net.serenitybdd.core.Serenity;
 import net.serenitybdd.junit5.SerenityJUnit5Extension;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.jupiter.api.Named;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.provider.Arguments;
@@ -29,23 +30,28 @@ public abstract class BaseApiTest implements TestDataAcceptor {
     protected static final String TEST_DS_POSITIVE = TEST_DATA_SOURCE + POSITIVE;
     protected static final String TEST_DS_NEGATIVE = TEST_DATA_SOURCE + NEGATIVE;
 
+    @BeforeAll
+    public static void setupSerenity() {
+        Serenity.throwExceptionsImmediately();
+    }
+
     @Override
     public String resolveTestDataFileName() {
-        return DataProvider.resolveTestDataFilePath(this.getClass(), StringUtils.EMPTY);
+        return this.resolveTestDataFileName(StringUtils.EMPTY);
     }
 
     @Override
     public String resolveTestDataFileName(String fileSuffix) {
-        return DataProvider.resolveTestDataFilePath(this.getClass(), fileSuffix);
+        return DataProvider.resolveTestDataFileName(this.getClass(), fileSuffix);
     }
 
+    @SuppressWarnings("unused")
     protected Stream<Arguments> loadTestData() {
-        AbstractEndpoint endpoint = this.getEndpointUnderTest();
-        return loadTestData(ApiTestContext.class, this.resolveTestDataFileName());
+        return loadTestData(StringUtils.EMPTY);
     }
 
+    @SuppressWarnings("unused")
     protected Stream<Arguments> loadTestData(String fileSuffix) {
-        AbstractEndpoint endpoint = this.getEndpointUnderTest();
         return loadTestData(ApiTestContext.class, resolveTestDataFileName(fileSuffix));
     }
 
@@ -65,16 +71,10 @@ public abstract class BaseApiTest implements TestDataAcceptor {
         Stream<TContext> result = DataProvider.readContextData(type, this.getReplacementTokensMap(), fileNames);
 
         return result
-                .peek(tuple -> tuple.setName("%s %s%s".formatted(tuple.getHttpMethod() != null
-                                ? endpoint.toString().replace("UNDEF", tuple.getHttpMethod().name())
-                                : endpoint.toString(),
-                        tuple.getName(),
-                        (StringUtils.isNotBlank(tuple.getTag()))
-                                ? "[%s]".formatted(tuple.getTag())
-                                : StringUtils.EMPTY)))
-                .map(ctx -> Arguments.arguments(Named.named(ctx.getName(), ctx)));
-
-
+                .peek(tuple -> tuple.setName("%s %s".formatted(tuple.getHttpMethod() != null
+                        ? endpoint.toString().replace("UNDEF", tuple.getHttpMethod().name())
+                        : endpoint.toString(), tuple.getName())))
+                .map(Arguments::arguments);
     }
 
 }
