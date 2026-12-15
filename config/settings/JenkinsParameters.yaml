@@ -1,0 +1,30 @@
+# YAML File for Jenkins Configuration
+#
+# Naming convention for property names:
+# Use camelCase for property names.
+# Example: webdriverRemoteDriver
+#
+# Properties:
+# - pipelineOwnerEmail: Email address of the pipeline owners separated by comma.
+# - toEmailFail: Email addresses to notify in case of pipeline failure separated by comma.
+# - toEmailSuccess: Email addresses to notify in case of pipeline success separated by comma.
+# - toEmailUnstable: Email addresses to notify on unstable pipeline execution separated by comma.
+# - toEmailSummary: Email addresses to send the summary reports separated by comma.
+# - resultSubject: Subject line for the result emails.
+# - projectName: Name of the project
+# - webdriverRemoteDriver: Default remote webdriver
+
+testTypeOptions:
+  Smoke: "Priority-1"
+  Regression: "Priority-1,Priority-2,Priority-3,Priority-4"
+
+# Email Parameters
+pipelineOwnerEmail: akhileshpal.pal4@gmail.com
+toEmailFail: akhileshpal.pal4@gmail.com
+toEmailSuccess: akhileshpal.pal4@gmail.com
+toEmailUnstable: akhileshpal.pal4@gmail.com
+resultSubject: "My TAF"
+
+# Build Parameters
+projectName: taf-serenity-junit
+webdriverRemoteBrowserVersion:
