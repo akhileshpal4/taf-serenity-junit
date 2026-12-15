@@ -1,14 +1,15 @@
 package com.akhilesh.test.utils.io;
 
 import lombok.experimental.UtilityClass;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import static com.akhilesh.test.testcases.ui.BaseUiTest.logger;
 
+@Slf4j
 @UtilityClass
 public class FileSystemUtils {
 
@@ -17,7 +18,7 @@ public class FileSystemUtils {
         try {
             Files.delete(Paths.get(filePath));
         } catch (IOException e) {
-            logger.warn(e.getMessage());
+            log.warn(e.getMessage());
         }
     }
 

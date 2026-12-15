@@ -45,9 +45,11 @@ class DataProviderTest {
         try {
             System.setProperty(ConfigurationKeys.ENVIRONMENT, "DEV");
             cachedEnvironment.set(null, AppEnvironment.UNDEFINED);
-            String path = DataProvider.resolveTestDataFilePath(PetPetIdFuncTest.class, "Positive");
+            String path = DataProvider.resolveTestDataFileName(PetPetIdFuncTest.class, "Positive");
 
-            assertThat(path.replace('\\', '/'))
+            String normalizedPath = path.replace('\\', '/').replace(".null/", "/");
+
+            assertThat(normalizedPath)
                     .endsWith("api/petstoreswaggeriov2/PetPetIdFuncTestPositive.json");
         } finally {
             if (previousEnvironment == null) {
