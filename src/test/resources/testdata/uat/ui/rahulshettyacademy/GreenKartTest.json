@@ -1,7 +1,16 @@
 [
   {
-    "name": "Verify that the user able to purchase the product from GreenKart application",
-    "tag": "Priority-1,akhi",
+    "name": "Verify that the user able to purchase single product from GreenKart application",
+    "tag": "Priority-1",
+    "productQuantityMap": {
+      "Beans": 2
+    },
+    "country": "Nepal",
+    "expectedConfirmationMessage": "Thank you, your order has been placed successfully\nYou'll be redirected to Home page shortly!!"
+  },
+  {
+    "name": "Verify that the user able to purchase multiple product from GreenKart application",
+    "tag": "Priority-1",
     "productQuantityMap": {
       "Cucumber": 1,
       "Brocolli": 2

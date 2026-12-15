@@ -1,0 +1,76 @@
+- jobName: API.Smoke.Automation
+  params:
+    environment: uat
+    KEY_WD_RMT_DRIVER: chrome
+    KEY_QT_HOOK_DISABLED: true
+    KEY_WD_BROWSER_VERS: null
+    gitbranch: master
+    KEY_FEATURE: api
+    KEY_TEST_TYPE: Smoke
+    KEY_TAGS: null
+    KEY_JUNIT_TAGS: null
+    KEY_CRON_SCHEDULE: |
+      H 1 * * 0-5
+
+- jobName: UI.Smoke.Automation
+  params:
+    MAX_WORKERS: 1
+    environment: uat
+    KEY_WD_RMT_DRIVER: chrome
+    KEY_QT_HOOK_DISABLED: true
+    KEY_WD_BROWSER_VERS: null
+    gitbranch: master
+    KEY_FEATURE: ui
+    KEY_TEST_TYPE: Smoke
+    KEY_TAGS: null
+    KEY_JUNIT_TAGS: null
+    KEY_CRON_SCHEDULE: |
+      H 2 * * 0-5
+
+- jobName: API.Regression.Automation
+  params:
+    environment: uat
+    KEY_WD_RMT_DRIVER: chrome
+    KEY_QT_HOOK_DISABLED: true
+    KEY_WD_BROWSER_VERS: null
+    gitbranch: master
+    KEY_FEATURE: api
+    KEY_TEST_TYPE: Regression
+    KEY_TAGS: null
+    KEY_JUNIT_TAGS: null
+    KEY_CRON_SCHEDULE: |
+      H 12 * * 6
+
+- jobName: UI.Regression.Automation
+  params:
+    environment: uat
+    KEY_WD_RMT_DRIVER: chrome
+    KEY_QT_HOOK_DISABLED: true
+    KEY_WD_BROWSER_VERS: null
+    gitbranch: master
+    KEY_FEATURE: ui
+    KEY_TEST_TYPE: Regression
+    KEY_TAGS: null
+    KEY_JUNIT_TAGS: null
+    KEY_CRON_SCHEDULE: |
+      H 13 * * 6
+
+- jobName: PR.Merge.Validation
+  params:
+    KEY_BUILD_MODE: validation
+    KEY_NOTIF_DISABLED: true
+    KEY_QT_HOOK_DISABLED: true
+    KEY_CRON_SCHEDULE: none
+
+- jobName: DEFAULT
+  params:
+    environment: uat
+    KEY_WD_RMT_DRIVER: chrome
+    KEY_QT_HOOK_DISABLED: true
+    KEY_WD_BROWSER_VERS: null
+    KEY_FEATURE: all
+    KEY_TEST_TYPE: smoke
+    KEY_TAGS: null
+    KEY_JUNIT_TAGS: null
+    KEY_CRON_SCHEDULE: none
+

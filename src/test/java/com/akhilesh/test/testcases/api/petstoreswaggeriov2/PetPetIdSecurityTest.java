@@ -9,12 +9,14 @@ import io.restassured.response.Response;
 import net.serenitybdd.annotations.Steps;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.stream.Stream;
 
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class PetPetIdSecurityTest extends BaseApiTest {
     @Steps
     private PetPetIdSteps petPetIdSteps;
