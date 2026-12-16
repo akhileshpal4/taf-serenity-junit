@@ -4,7 +4,7 @@
     KEY_WD_RMT_DRIVER: chrome
     KEY_QT_HOOK_DISABLED: true
     KEY_WD_BROWSER_VERS: null
-    gitbranch: master
+    gitbranch: jenkins
     KEY_FEATURE: api
     KEY_TEST_TYPE: Smoke
     KEY_TAGS: null
@@ -19,7 +19,7 @@
     KEY_WD_RMT_DRIVER: chrome
     KEY_QT_HOOK_DISABLED: true
     KEY_WD_BROWSER_VERS: null
-    gitbranch: master
+    gitbranch: jenkins
     KEY_FEATURE: ui
     KEY_TEST_TYPE: Smoke
     KEY_TAGS: null
@@ -33,7 +33,7 @@
     KEY_WD_RMT_DRIVER: chrome
     KEY_QT_HOOK_DISABLED: true
     KEY_WD_BROWSER_VERS: null
-    gitbranch: master
+    gitbranch: jenkins
     KEY_FEATURE: api
     KEY_TEST_TYPE: Regression
     KEY_TAGS: null
@@ -47,7 +47,7 @@
     KEY_WD_RMT_DRIVER: chrome
     KEY_QT_HOOK_DISABLED: true
     KEY_WD_BROWSER_VERS: null
-    gitbranch: master
+    gitbranch: jenkins
     KEY_FEATURE: ui
     KEY_TEST_TYPE: Regression
     KEY_TAGS: null

@@ -1,5 +1,8 @@
 #!/bin/groovy
 
+@groovy.transform.Field
+def tafPipelineFunctions
+
 // Defines all global variables here.
 final String JOB_PARAM_FILE_NAME = 'config/settings/JenkinsJobsParams.yaml',
              BASE_CONFIG_FILE_NAME = 'config/settings/JenkinsParameters.yaml',
@@ -223,20 +226,12 @@ void updateJobProperties(Map confSettings) {
 
 /** Generates and publishes an HTML report. */
 void buildHtmlReport() {
-    publishHTML([
-            allowMissing   : false,
-            alwaysLinkToLastBuild: true,
-            keepAll        : true,
-            reportDir      : 'target/site/serenity/',
-            reportFiles    : 'index.html',
-            reportName     : 'Test Results',
-            reportTitles   : 'Automation Report'
-    ])
+    tafPipelineFunctions.buildHtmlReport()
 }
 
 /** Define all the parameters here */
 @SuppressWarnings('GrMethodMayBeStatic')
-String getParameters(Map props) {
+List<String> getParameters(Map props) {
     final String KEY_FEATURE = 'feature', KEY_WD_DRIVER = 'webdriver.driver', KEY_TAF_SUITE = 'qtest.tafsuite.name',
                  KEY_TEST_ENV = 'environment', KEY_WD_RMT_DRIVER = 'webdriverRemoteDriver',
                  KEY_WD_BROWSER_VERS = 'webdriverRemoteBrowserVersion', KEY_SERENITY_RPT_URL = 'serenity.report.url',
@@ -246,46 +241,41 @@ String getParameters(Map props) {
                  KEY_QT_SUITE_ID = 'qtest.testsuite.id', KEY_TEST_TYPE = 'testType', KEY_MAX_WORKERS = 'MAX_WORKERS'
 
     // Set test run parameters
-    StringBuilder paramList = new StringBuilder()
+    List<String> paramList = []
     String featurePackage = props.get(KEY_FEATURE) ? "${props.get(KEY_FEATURE)}." : ''
-    paramList.append("--tests 'com.edwardjones.test.testcases.${featurePackage}*'")
-    paramList.append(props.get(KEY_WD_DRIVER) ? " -D${KEY_WD_DRIVER}=${props.get(KEY_WD_DRIVER)}" : '')
-    paramList.append(props.get(KEY_TAF_SUITE) ? " -D${KEY_TAF_SUITE}='${props.get(KEY_TAF_SUITE)}'" : '')
-    paramList.append(props.get(KEY_TEST_ENV) ? " -D${KEY_TEST_ENV}=${props.get(KEY_TEST_ENV)}" : '')
-    paramList.append(props.get(KEY_WD_RMT_DRIVER) ? " -D${KEY_WD_RMT_DRIVER}=${props.get(KEY_WD_RMT_DRIVER)}" : '')
-    paramList.append(props.get(KEY_WD_BROWSER_VERS) ? " -D${KEY_WD_BROWSER_VERS}=${props.get(KEY_WD_BROWSER_VERS)}" : '')
-    paramList.append(props.get(KEY_SERENITY_RPT_URL) ? " -D${KEY_SERENITY_RPT_URL}=${props.get(KEY_SERENITY_RPT_URL)}" : '')
-    paramList.append(" -Dqtest.tafsuite.executionType=${props.get(KEY_TEST_TYPE)}")
-    paramList.append(props.get(KEY_J_TRGGRD_BY) ? " -D${KEY_J_TRGGRD_BY}='${props.get(KEY_J_TRGGRD_BY)}'" : '')
-    paramList.append(props.get(KEY_TAGS) ? " -D${KEY_TAGS}='${props.get(KEY_TAGS)}'" : '')
-    paramList.append(props.get(KEY_JUNIT_TAGS) ? " -D${KEY_JUNIT_TAGS}='${props.get(KEY_JUNIT_TAGS)}'" : '')
+    paramList.addAll(['--tests', "com.akhilesh.test.testcases.${featurePackage}*".toString()])
+    [KEY_WD_DRIVER, KEY_TAF_SUITE, KEY_TEST_ENV, KEY_WD_RMT_DRIVER, KEY_WD_BROWSER_VERS,
+     KEY_SERENITY_RPT_URL, KEY_J_TRGGRD_BY, KEY_TAGS, KEY_JUNIT_TAGS].each { String key ->
+        if (props.get(key)) {
+            paramList.add("-D${key}=${props.get(key)}".toString())
+        }
+    }
+    paramList.add("-Dqtest.tafsuite.executionType=${props.get(KEY_TEST_TYPE)}".toString())
 
     // Set qTest properties
     if (props.get(KEY_QT_HOOK_DISABLED) == 'false') {
-        paramList.append(" -D${KEY_QT_HOOK_DISABLED}=${props.get(KEY_QT_HOOK_DISABLED)}")
-        paramList.append(" -D${KEY_QT_AUTH_TKN}='${props.get(KEY_QT_AUTH_TKN)}'")
-        paramList.append(" -D${KEY_QT_PROJ_ID}='${props.get(KEY_QT_PROJ_ID)}'")
-        paramList.append(" -D${KEY_QT_MODULE_ID}=${props.get(KEY_QT_MODULE_ID)}")
-        paramList.append(" -D${KEY_QT_SUITE_ID}=${props.get(KEY_QT_SUITE_ID)}")
+        [KEY_QT_HOOK_DISABLED, KEY_QT_AUTH_TKN, KEY_QT_PROJ_ID, KEY_QT_MODULE_ID, KEY_QT_SUITE_ID].each { String key ->
+            paramList.add("-D${key}=${props.get(key)}".toString())
+        }
     }
     if (props.get(KEY_MAX_WORKERS) > 0) {
-        paramList.append(" --max-workers=${props.get(KEY_MAX_WORKERS)}")
+        paramList.add("--max-workers=${props.get(KEY_MAX_WORKERS)}".toString())
     }
-    return paramList.toString()
+    return paramList
 }
 
 def runSourceValidation(Map props) {
     String testEnv = props.get('environment')?.toString()?.trim()
     String safeEnv = testEnv ? testEnv : 'dev'
-    tafPipelineFunctions.runTheGradleBuildArtifactFactoryPlugin("clean testClasses unitTest --stacktrace -Denvironment=${safeEnv}")
+    tafPipelineFunctions.runGradle(['clean', 'testClasses', 'unitTest', '--stacktrace', "-Denvironment=${safeEnv}".toString()])
 }
 
 /**
  * This function builds a command to Run Tests and executes it.
  */
 def runWithGradleParameters(Map props) {
-    final String cmdLine = getParameters(props)
-    tafPipelineFunctions.runTheGradleBuildArtifactFactoryPlugin("clearReports test ${cmdLine} reports aggregate --info --stacktrace")
+    tafPipelineFunctions.runGradle(['cleanTestResults', 'test'] + getParameters(props) +
+            ['reports', 'aggregate', '--info', '--stacktrace'])
 }
 
 void printMapValues(List<String> keys, Map map) {
@@ -339,8 +329,6 @@ Map confSettings = [:], globalProperties = [:]
  * 6. options: options that help the pipeline execute successfully (skipDefaultCheckout, buildDiscarder, disableConcurrentBuilds, timestamps).
  * 7. stages: defines discrete steps or phases in the pipeline, such as loading configuration, showing inputs, cleaning workspace, checkout, building, testing, and reporting.
  * 8. post: post-condition blocks define actions based on the outcome of the pipeline (success, failure, always, etc.), including notifications.***/
-//noinspection GroovyUnusedAssignment
-@Library('taf-pipeline-library') _
 pipeline {
     agent any
     parameters {
@@ -380,6 +368,7 @@ pipeline {
                 // Ensure workspace files exist before reading YAML/properties configs.
                 checkout scm
                 script {
+                    tafPipelineFunctions = load 'config/pipelines/tafPipelineFunctions.groovy'
                     env.JENKINS_TRIGGERED_BY = resolveTriggerDescription()
                     // Load settings from multiple configuration and property files
                     confSettings = loadPropsFromConfigs(JOB_PARAM_FILE_NAME, BASE_CONFIG_FILE_NAME, QTEST_CONFIG_NAME)
@@ -443,66 +432,63 @@ pipeline {
                     String envParameter = globalProperties.get(KEY_TEST_ENV)
                     String tags = (globalProperties.get(KEY_TAGS) ? "-D${KEY_TAGS}='${globalProperties.get(KEY_TAGS)}' " : '') +
                             (globalProperties.get(KEY_JUNIT_TAGS) ? "-D${KEY_JUNIT_TAGS}='${globalProperties.get(KEY_JUNIT_TAGS)}'" : '')
-                    String nodeLabel = tafPipelineFunctions.determineNodeLabel(envParameter)
                     tags = tags ? "${tags} " : ''
-                    node(nodeLabel) {
-                        println("Stages are running on node ${env.NODE_NAME} label ${nodeLabel}")
-                        stage('Clean Workspace') {
-                            // A stage to clean the workspace before starting the build
-                            dir('src') {
-                                deleteDir()
-                            }
-                            // Remove stale JUnit XML so an early Gradle failure can't publish previous results
-                            dir('build/test-results') {
-                                deleteDir()
-                            }
-                            // Sets a custom display name for the build
-                            // Added gitBranch to the displayName
-                            currentBuild.displayName = "${envParameter} | ${buildName} " +
-                                    "v${env.BUILD_NUMBER} [${globalProperties.get(KEY_BRANCH)}] " +
-                                    "${wdRemoteDriver}${tags}"
-                            currentBuild.description = "${buildName} ${tags}"
+                    println("Stages are running on node ${env.NODE_NAME}")
+                    stage('Clean Workspace') {
+                        // A stage to clean the workspace before starting the build
+                        dir('src') {
+                            deleteDir()
                         }
-                        stage('Checkout from GitHub') {
-                            checkout scm
+                        // Remove stale JUnit XML so an early Gradle failure can't publish previous results
+                        dir('build/test-results') {
+                            deleteDir()
                         }
-                        // Additional stages would follow a similar structure, tailored to your build, test, deploy processes, etc.
-                        stage('Build and Run Tests') {
+                        // Sets a custom display name for the build
+                        // Added gitBranch to the displayName
+                        currentBuild.displayName = "${envParameter} | ${buildName} " +
+                                "v${env.BUILD_NUMBER} [${globalProperties.get(KEY_BRANCH)}] " +
+                                "${wdRemoteDriver}${tags}"
+                        currentBuild.description = "${buildName} ${tags}"
+                    }
+                    stage('Checkout from GitHub') {
+                        checkout scm
+                    }
+                    // Additional stages would follow a similar structure, tailored to your build, test, deploy processes, etc.
+                    stage('Build and Run Tests') {
+                        try {
+                            runWithGradleParameters(globalProperties)
+                        } catch (Exception e) {
+                            println("Exception occurred: ${e}\n\nERROR: Build and test stage failed")
+                            currentBuild.result = 'FAILURE'
+                        } finally {
                             try {
-                                runWithGradleParameters(globalProperties)
+                                // Exposes per-test results/history via Jenkins testReport API (used by AI triage)
+                                junit(allowEmptyResults: true, skipMarkingBuildUnstable: true,
+                                        skipPublishingChecks: true, testResults: 'build/test-results/test/*.xml')
                             } catch (Exception e) {
-                                println("Exception occurred: ${e}\n\nERROR: Build and test stage failed")
-                                currentBuild.result = 'FAILURE'
-                            } finally {
-                                try {
-                                    // Exposes per-test results/history via Jenkins testReport API (used by AI triage)
-                                    junit(allowEmptyResults: true, skipMarkingBuildUnstable: true,
-                                            skipPublishingChecks: true, testResults: 'build/test-results/test/*.xml')
-                                } catch (Exception e) {
-                                    println("WARN: Publishing JUnit results failed:\n${e}")
-                                }
+                                println("WARN: Publishing JUnit results failed:\n${e}")
+                            }
 
-                                if (globalProperties.get(KEY_NOTIF_DISABLED) == 'false') {
-                                    Map rptProps = [
-                                            resultsSubject    : "${globalProperties.get(KEY_TAF_SUITE)}",
-                                            projectName       : "${confSettings.get('projectName')}",
-                                            pipelineOwnerEmail: "${globalProperties.get(KEY_JOB_OWNER)},${confSettings.get(KEY_EML_TO_SUCCESS)}"
-                                    ]
-                                    println('Building and sending reports...')
-                                    try {
-                                        tafPipelineFunctions.buildReports(rptProps)
-                                    } catch (Exception e) {
-                                        println("ERROR: Building reports and sending notifications failed:\n${e}")
-                                        currentBuild.result = 'FAILURE'
-                                    }
-                                } else {
-                                    println('Only building the HTML report...')
-                                    try {
-                                        buildHtmlReport()
-                                    } catch (Exception e) {
-                                        println("ERROR: Building the HTML report failed:\n${e}")
-                                        currentBuild.result = 'FAILURE'
-                                    }
+                            if (globalProperties.get(KEY_NOTIF_DISABLED) == 'false') {
+                                Map rptProps = [
+                                        resultsSubject    : "${globalProperties.get(KEY_TAF_SUITE)}",
+                                        projectName       : "${confSettings.get('projectName')}",
+                                        pipelineOwnerEmail: "${globalProperties.get(KEY_JOB_OWNER)},${confSettings.get(KEY_EML_TO_SUCCESS)}"
+                                ]
+                                println('Building and sending reports...')
+                                try {
+                                    tafPipelineFunctions.buildReports(rptProps)
+                                } catch (Exception e) {
+                                    println("ERROR: Building reports and sending notifications failed:\n${e}")
+                                    currentBuild.result = 'FAILURE'
+                                }
+                            } else {
+                                println('Only building the HTML report...')
+                                try {
+                                    buildHtmlReport()
+                                } catch (Exception e) {
+                                    println("ERROR: Building the HTML report failed:\n${e}")
+                                    currentBuild.result = 'FAILURE'
                                 }
                             }
                         }

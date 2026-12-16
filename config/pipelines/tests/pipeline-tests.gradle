@@ -1,0 +1,108 @@
+gradle.projectsLoaded {
+    gradle.rootProject.tasks.register('pipelineTest') {
+        doLast {
+            File pipelineDir = new File(gradle.rootProject.projectDir, 'config/pipelines')
+            boolean unix = false
+            Map calls = [:]
+            Binding binding = new Binding([
+                    isUnix: { unix },
+                    withEnv: { List values, Closure body ->
+                        calls.environment = values
+                        body()
+                    },
+                    bat: { Map options -> calls.bat = options },
+                    sh: { Map options -> calls.sh = options },
+                    error: { String message -> throw new IllegalArgumentException(message) },
+                    publishHTML: { Map options -> calls.html = options },
+                    archiveArtifacts: { Map options -> calls.archive = options },
+                    emailext: { Map options -> calls.email = options },
+                    env: [JOB_NAME: 'API.Smoke.Automation', BUILD_NUMBER: '12',
+                          BUILD_URL: 'http://jenkins/job/API.Smoke.Automation/12/'],
+                    currentBuild: [currentResult: 'SUCCESS']
+            ])
+            GroovyShell shell = new GroovyShell(this.class.classLoader, binding)
+            def helper = shell.evaluate(new File(pipelineDir, 'tafPipelineFunctions.groovy'))
+            List<String> arguments = ['test', '--tests', 'com.akhilesh.test.testcases.api.*',
+                                      '-Djenkins.triggered.by=Started by user', '-DdataTags=A&B!50%']
+            helper.runGradle(arguments)
+            assert calls.environment == arguments.withIndex().collect { value, index ->
+                "TAF_GRADLE_ARG_${index}=${value}".toString()
+            }
+            assert calls.bat.script.startsWith('@setlocal DisableDelayedExpansion\r\n@gradlew.bat ')
+            assert calls.bat.script.contains('"%TAF_GRADLE_ARG_3%"')
+            assert !calls.bat.script.contains('Started by user')
+            assert !calls.containsKey('sh')
+
+            unix = true
+            helper.runGradle(arguments + ['-DdataTags=Some "quoted" tag'])
+            assert calls.sh.script.startsWith('sh ./gradlew ')
+            assert calls.sh.script.contains('"$TAF_GRADLE_ARG_3"')
+            assert !calls.sh.script.contains('Some "quoted" tag')
+
+            unix = false
+            [null, 'bad\nargument', 'bad\rargument', 'bad"argument'].each { value ->
+                boolean rejected = false
+                try {
+                    helper.runGradle([value])
+                } catch (IllegalArgumentException expected) {
+                    rejected = true
+                }
+                assert rejected
+            }
+
+            binding.setVariable('bat', { Map options -> throw new IllegalStateException('Gradle failed') })
+            boolean failed = false
+            try {
+                helper.runGradle(['test'])
+            } catch (IllegalStateException expected) {
+                failed = true
+            }
+            assert failed
+
+            helper.buildHtmlReport()
+            assert calls.html.reportDir == 'target/site/serenity/'
+            assert calls.html.reportFiles == 'index.html'
+            assert !calls.html.allowMissing
+            helper.buildReports([projectName: 'TAF', resultsSubject: 'Smoke',
+                                 pipelineOwnerEmail: 'owner@example.test'])
+            assert calls.archive.artifacts == 'target/site/serenity/**'
+            assert !calls.archive.allowEmptyArchive
+            assert calls.email.to == 'owner@example.test'
+            assert calls.email.body.contains('Test_20Results/')
+            boolean missingRecipients = false
+            try {
+                helper.sendEmailNotification('Status', '')
+            } catch (IllegalArgumentException expected) {
+                missingRecipients = true
+            }
+            assert missingRecipients
+
+            def pipeline = shell.parse(new File(pipelineDir, 'generic-jenkins-job.groovy'))
+            Map properties = [feature: 'api', environment: 'uat', MAX_WORKERS: 2,
+                              'jenkins.triggered.by': 'Started by user',
+                              'qtest.listener.disabled': 'true', testType: 'Smoke']
+            List<String> parameters = pipeline.getParameters(properties)
+            assert parameters.take(2) == ['--tests', 'com.akhilesh.test.testcases.api.*']
+            assert parameters.contains('-Djenkins.triggered.by=Started by user')
+            assert parameters.contains('--max-workers=2')
+            assert !parameters.any { it.startsWith('-Dqtest.authorization') }
+            properties['qtest.listener.disabled'] = 'false'
+            properties['qtest.authorization.bearertoken'] = 'test-token'
+            assert pipeline.getParameters(properties).contains('-Dqtest.authorization.bearertoken=test-token')
+            properties.feature = ''
+            properties.MAX_WORKERS = -1
+            assert pipeline.getParameters(properties)[1] == 'com.akhilesh.test.testcases.*'
+            assert !pipeline.getParameters(properties).any { it.startsWith('--max-workers=') }
+
+            pipeline.@tafPipelineFunctions = new Expando(runGradle: { List values -> calls.gradle = values })
+            pipeline.runSourceValidation(properties)
+            assert calls.gradle == ['clean', 'testClasses', 'unitTest', '--stacktrace', '-Denvironment=uat']
+            pipeline.runWithGradleParameters(properties)
+            assert calls.gradle.take(2) == ['cleanTestResults', 'test']
+            assert calls.gradle.contains('reports')
+            assert calls.gradle.contains('aggregate')
+            assert !new File(pipelineDir, 'generic-jenkins-job.groovy').text.contains('@Library')
+            println 'Pipeline helper checks passed.'
+        }
+    }
+}
